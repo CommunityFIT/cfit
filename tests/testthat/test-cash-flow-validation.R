@@ -191,3 +191,20 @@ test_that("linear incentive validates inputs and uses the named default", {
   fallback$original_tier <- out$original_tier
   expect_equal(fallback, out)
 })
+
+test_that("the projection engine errors instead of silently dropping an invalid loan", {
+  project <- function(principal = 10000, rate = 0.06, term = 12,
+                      start_date = as.Date("2025-01-01")) {
+    generate_single_loan_cash_flow(
+      loan_id = "L1", principal = principal, rate = rate, term = term,
+      start_date = start_date, tier = "default", cpr = 0,
+      monthly_payment_val = NA_real_, origbalance = NA_real_,
+      cfg = list(), default_tier = "default"
+    )
+  }
+  expect_error(project(principal = 0), "Loan 'L1'.*invalid balance")
+  expect_error(project(principal = NA_real_), "invalid balance")
+  expect_error(project(rate = -0.01), "invalid balance")
+  expect_error(project(term = 0), "invalid balance")
+  expect_error(project(start_date = NA), "invalid balance")
+})

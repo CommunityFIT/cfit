@@ -1,3 +1,22 @@
+# cfit (development version)
+
+## Housekeeping
+
+Results are unchanged for valid inputs.
+
+* The internal per-loan projection engine now errors instead of silently
+  returning no cash flows for a loan with an invalid balance, rate, term, or
+  start date. `calculate_cash_flows()` already rejects such loans, so this
+  guards only future internal callers.
+* New test: `linear_incentive` projections are compared month by month with the
+  same loans given their clamped CPRs directly, with both CPR bounds binding.
+* `globalVariables()` declarations are consolidated in `R/globals.R`, without the
+  unused `SMM_CLAMPED`. `R/aggregate_cash_flows.R` is renamed
+  `R/attach_cash_flow_groups.R` after the function it holds, and two test files
+  follow the `test-*.R` naming convention.
+* README: questions go to GitHub Issues; Discussions is not enabled for the
+  repository.
+
 # cfit 0.2.9
 
 ## Balloon loans

@@ -519,8 +519,8 @@ Planned improvements after v0.2.9 include:
 
 ## Contributing
 
-Report bugs and feature requests through [GitHub Issues](https://github.com/CommunityFIT/cfit/issues),
-or ask questions in [Discussions](https://github.com/CommunityFIT/cfit/discussions).
+Report bugs, request features, or ask questions through
+[GitHub Issues](https://github.com/CommunityFIT/cfit/issues).
 
 cfit is part of [CommunityFIT](https://github.com/CommunityFIT), an open-source
 initiative for community financial institutions.

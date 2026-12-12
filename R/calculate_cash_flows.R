@@ -1,13 +1,3 @@
-# Global variables for NSE in dplyr
-utils::globalVariables(c(
-  "starting_balance", "adjusted_balance", "scheduled_payment",
-  "gross_interest", "servicing_fee_amt", "reporting_fee_amt", "total_fees",
-  "scheduled_principal", "balloon_principal", "prepayment", "total_principal", "credit_loss",
-  "remaining_balance", "net_interest", "total_payment", "investor_principal",
-  "investor_interest", "investor_total", "orig_fee", "net_interest_raw",
-  "date", "."
-))
-
 #' Calculate Loan Portfolio Cash Flows
 #'
 #' Generates monthly cash flow projections for a loan portfolio, incorporating
@@ -535,16 +525,14 @@ generate_single_loan_cash_flow <- function(loan_id,
                                            amort_months = NA_real_,
                                            balloon = FALSE) {
 
-  # Input validation - return empty if invalid
+  # calculate_cash_flows() validates every loan before projection. Fail loudly
+  # rather than silently dropping a loan if a caller ever skips that validation.
+  start_date <- as.Date(start_date)
   if (is.na(principal) || is.na(rate) || is.na(term) || is.na(start_date) ||
       principal <= 0 || rate < 0 || term <= 0) {
-    return(tibble::tibble())
-  }
-
-  # Convert and validate start_date
-  start_date <- as.Date(start_date)
-  if (is.na(start_date)) {
-    return(tibble::tibble())
+    stop("Loan '", loan_id, "': the projection engine received an invalid balance, ",
+         "rate, term, or start date. Inputs must be validated by calculate_cash_flows().",
+         call. = FALSE)
   }
 
   # Set origbalance if not provided
@@ -725,10 +713,8 @@ generate_single_loan_cash_flow <- function(loan_id,
     if (balance == 0) break
   }
 
-  if (n_months == 0L) {
-    return(tibble::tibble())
-  }
-
+  # A validated loan has a positive balance and term, so at least one month
+  # is always projected.
   idx <- seq_len(n_months)
 
   # Origination fee (constant per loan, using ORIGINAL term)
