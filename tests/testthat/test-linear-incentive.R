@@ -59,3 +59,30 @@ test_that("linear_incentive warns on negative beta", {
               credit_cost_vec = c(default = 0.01))
   expect_warning(calculate_cash_flows(mini(), cfg), "egative beta")
 })
+
+test_that("linear_incentive projections use the clamped per-loan CPRs", {
+  # CPR = 0.08 + 3 * (coupon - 0.05): 0.02 clamps up to 0.03, 0.11 is inside
+  # the bounds, and 0.29 clamps down to 0.20.
+  loans <- data.frame(
+    LOAN_ID = c("L1", "L2", "L3"), balance = c(20000, 15000, 30000),
+    current_interest_rate = c(0.03, 0.06, 0.12), months_to_maturity = c(48, 36, 60),
+    eff_date = as.Date("2025-01-01"), tier = "A", static_tier = c("L1", "L2", "L3"),
+    stringsAsFactors = FALSE
+  )
+  incentive <- calculate_cash_flows(loans, list(
+    prepay_model = "linear_incentive", col_tier = "tier", current_market_rate = 0.05,
+    base_cpr_vec = c(A = 0.08), beta_vec = c(A = 3),
+    cpr_min_vec = c(A = 0.03), cpr_max_vec = c(A = 0.20),
+    credit_cost_vec = c(A = 0.01), show_progress = FALSE
+  ))
+  # The same loans with each clamped CPR supplied directly as a static tier
+  static <- calculate_cash_flows(loans, list(
+    col_tier = "static_tier",
+    cpr_vec = c(L1 = 0.03, L2 = 0.11, L3 = 0.20),
+    credit_cost_vec = c(L1 = 0.01, L2 = 0.01, L3 = 0.01), show_progress = FALSE
+  ))
+  labels <- c("tier", "original_tier")
+  expect_equal(incentive[setdiff(names(incentive), labels)],
+               static[setdiff(names(static), labels)], tolerance = 1e-10)
+  expect_true(all(incentive$prepayment[incentive$LOAN_ID == "L3"][1:12] > 0))
+})
